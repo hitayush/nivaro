@@ -1,0 +1,282 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum PlanTier {
+  FREE
+  STARTER
+  GROWTH
+  AGENCY
+}
+
+enum MetaConnectionStatus {
+  ACTIVE
+  REAUTH_REQUIRED
+  REVOKED
+}
+
+enum SocialPlatform {
+  FACEBOOK_PAGE
+  INSTAGRAM_PROFESSIONAL
+}
+
+enum AuditStatus {
+  PENDING
+  COLLECTING
+  SCORING
+  ANALYZING
+  COMPLETED
+  COMPLETED_WITHOUT_AI
+  FAILED
+}
+
+enum MetricUnit {
+  PERCENT
+  COUNT
+  RATIO
+  PER_WEEK
+}
+
+enum MetricAvailability {
+  AVAILABLE
+  UNAVAILABLE_META_LIMIT
+  INSUFFICIENT_DATA
+}
+
+enum AuditScoreCategory {
+  REACH_DISCOVERY
+  ENGAGEMENT_QUALITY
+  CONTENT_CONSISTENCY
+  FORMAT_DIVERSITY
+}
+
+enum RecommendationPriority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum RecommendationStatus {
+  OPEN
+  COMPLETED
+  DISMISSED
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  name            String
+  passwordHash    String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  memberships     Membership[]
+  auditsTriggered Audit[]       @relation("AuditTriggeredBy")
+  metaConnections MetaConnection[] @relation("MetaConnectedBy")
+  activityLogs    ActivityLog[]
+
+  @@index([email])
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  planTier  PlanTier @default(FREE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships     Membership[]
+  metaConnections MetaConnection[]
+  socialAccounts  SocialAccount[]
+  audits          Audit[]
+  auditMetrics    AuditMetric[]
+  auditScores     AuditScore[]
+  recommendations AuditRecommendation[]
+  activityLogs    ActivityLog[]
+
+  @@index([slug])
+}
+
+model Membership {
+  id             String         @id @default(cuid())
+  organizationId String
+  userId         String
+  role           MembershipRole @default(MEMBER)
+  createdAt      DateTime       @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@index([organizationId])
+}
+
+model MetaConnection {
+  id                 String               @id @default(cuid())
+  organizationId     String
+  connectedByUserId  String
+  metaUserId         String
+  encryptedUserToken String
+  tokenIv            String
+  tokenAuthTag       String
+  scopes             String[]
+  status             MetaConnectionStatus @default(ACTIVE)
+  expiresAt          DateTime?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connectedBy    User            @relation("MetaConnectedBy", fields: [connectedByUserId], references: [id], onDelete: Restrict)
+  socialAccounts SocialAccount[]
+
+  @@unique([organizationId, metaUserId])
+  @@index([organizationId, status])
+}
+
+model SocialAccount {
+  id                 String         @id @default(cuid())
+  organizationId     String
+  metaConnectionId   String
+  platform           SocialPlatform
+  externalAccountId  String
+  linkedPageId       String?
+  displayName        String
+  username           String?
+  encryptedPageToken String?
+  pageTokenIv        String?
+  pageTokenAuthTag   String?
+  isActive           Boolean        @default(true)
+  lastSyncedAt       DateTime?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  metaConnection MetaConnection @relation(fields: [metaConnectionId], references: [id], onDelete: Cascade)
+  audits         Audit[]
+
+  @@unique([organizationId, platform, externalAccountId])
+  @@index([organizationId, isActive])
+  @@index([metaConnectionId])
+}
+
+model Audit {
+  id                 String      @id @default(cuid())
+  organizationId     String
+  socialAccountId    String
+  triggeredByUserId  String
+  status             AuditStatus @default(PENDING)
+  windowStart        DateTime
+  windowEnd          DateTime
+  postsAnalyzedCount Int         @default(0)
+  overallScore       Int?
+  executiveSummary   String?
+  aiModel            String?
+  aiInputTokens      Int?
+  aiOutputTokens     Int?
+  errorCode          String?
+  errorMessage       String?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime    @default(now())
+
+  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  socialAccount   SocialAccount         @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+  triggeredBy     User                  @relation("AuditTriggeredBy", fields: [triggeredByUserId], references: [id], onDelete: Restrict)
+  metrics         AuditMetric[]
+  scores          AuditScore[]
+  recommendations AuditRecommendation[]
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId, socialAccountId, createdAt(sort: Desc)])
+  @@index([status])
+}
+
+model AuditMetric {
+  id                 String             @id @default(cuid())
+  organizationId     String
+  auditId            String
+  metricKey          String
+  label              String
+  value              Decimal?           @db.Decimal(18, 4)
+  unit               MetricUnit
+  previousValue      Decimal?           @db.Decimal(18, 4)
+  deltaPercent       Decimal?           @db.Decimal(10, 4)
+  availabilityStatus MetricAvailability @default(AVAILABLE)
+  createdAt          DateTime           @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  audit        Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
+
+  @@unique([auditId, metricKey])
+  @@index([auditId])
+  @@index([organizationId, metricKey])
+}
+
+model AuditScore {
+  id               String             @id @default(cuid())
+  organizationId   String
+  auditId          String
+  category         AuditScoreCategory
+  score            Int
+  weight           Decimal            @db.Decimal(5, 4)
+  rationaleSummary String
+  createdAt        DateTime           @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  audit        Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
+
+  @@unique([auditId, category])
+  @@index([auditId])
+}
+
+model AuditRecommendation {
+  id                 String                 @id @default(cuid())
+  organizationId     String
+  auditId            String
+  priority           RecommendationPriority
+  category           String
+  title              String
+  rationale          String
+  actionSteps        Json
+  evidenceMetricKeys String[]
+  expectedImpact     String
+  status             RecommendationStatus   @default(OPEN)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  audit        Audit        @relation(fields: [auditId], references: [id], onDelete: Cascade)
+
+  @@index([auditId, priority])
+  @@index([organizationId, status])
+}
+
+model ActivityLog {
+  id             String   @id @default(cuid())
+  organizationId String
+  actorUserId    String?
+  action         String
+  entityType     String
+  entityId       String
+  metadata       Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+}
