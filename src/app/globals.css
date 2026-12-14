@@ -1,42 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  /* Surfaces */
-  --bg-canvas: #fafafb;
+  /* Core Brand & Surfaces (Nivaro v2.0.0 — Orange + Off-White + Deep Black) */
+  --brand-orange: #ff6b35;
+  --brand-orange-hover: #e85a26;
+  --brand-orange-active: #d14b1a;
+  --brand-orange-text: #c2410c;
+  --brand-orange-subtle: #fff1eb;
+  --brand-orange-border: #ffd4c2;
+
+  --brand-black: #171717;
+  --brand-black-elevated: #242424;
+  --brand-black-border: #2e2e2e;
+
+  --bg-canvas: #f7f6f2;
   --bg-surface: #ffffff;
-  --bg-subtle: #f4f5f7;
-  --bg-muted: #eceef2;
-  --bg-overlay: rgba(17, 24, 39, 0.4);
+  --bg-subtle: #efece6;
+  --bg-muted: #e8e6e1;
+  --bg-overlay: rgba(23, 23, 23, 0.45);
 
   /* Text & Ink */
-  --text-primary: #111827;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --text-disabled: #9ca3af;
-  --text-on-accent: #ffffff;
+  --text-primary: #171717;
+  --text-secondary: #4a4a4a;
+  --text-muted: #777777;
+  --text-disabled: #a3a19c;
+  --text-on-dark: #ffffff;
+  --text-on-dark-muted: #a3a3a3;
+  --text-on-orange: #ffffff;
 
   /* Borders */
-  --border-subtle: #e5e7eb;
-  --border-strong: #d1d5db;
-  --border-focus: #2563eb;
-
-  /* Brand Accent (Restrained Cobalt Blue) */
-  --accent-primary: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-active: #1e40af;
-  --accent-subtle: #eff6ff;
-  --accent-border: #bfdbfe;
+  --border-subtle: #e8e6e1;
+  --border-strong: #d4d1ca;
+  --border-focus: #171717;
 
   /* Semantic Status */
-  --status-success-fg: #15803d;
-  --status-success-bg: #f0fdf4;
-  --status-success-border: #bbf7d0;
-  --status-warning-fg: #b45309;
-  --status-warning-bg: #fffbeb;
-  --status-warning-border: #fde68a;
-  --status-danger-fg: #b91c1c;
-  --status-danger-bg: #fef2f2;
-  --status-danger-border: #fecaca;
+  --status-success-fg: #23865b;
+  --status-success-bg: #edf8f2;
+  --status-success-border: #bce3d0;
+  --status-warning-fg: #9a6b12;
+  --status-warning-accent: #d99a24;
+  --status-warning-bg: #fdf6e7;
+  --status-warning-border: #f3dcab;
+  --status-danger-fg: #c93b3b;
+  --status-danger-bg: #fdf2f2;
+  --status-danger-border: #f6c8c8;
 }
 
 @theme inline {

@@ -1,7 +1,7 @@
 # Audit Experience — Screen Specifications
 
-**Route Group:** `app/(dashboard)/audits/*` (Native browser scroll)  
-**Design System:** [DESIGN.md](../DESIGN.md)  
+**Route Group:** `app/(dashboard)/audits/*` (Native browser scroll, Off-White `#F7F6F2` canvas, Pure White `#FFFFFF` cards, Deep Black `#171717` sidebar)  
+**Design System:** [DESIGN.md](../DESIGN.md) (v2.0.0 — Orange + Off-White + Black; `#FF6B35` primary highlights, `#777777` secondary charts, `#23865B` positive only, `#C93B3B` negative only)  
 **Provenance Rule:** Every screen must clearly distinguish **Verified Metrics** (from Meta Graph API + deterministic engine), **Unavailable Metrics** (`"Unavailable — Meta <100 followers/likes or >24h story limit"` — **never shown as `0`**), **Estimated Values** (explicitly badged if ever used), and **AI-Generated Recommendations** (Claude output).
 
 ---

@@ -1,48 +1,37 @@
 # Design Research — Nivaro Visual & UX System
 
-**Date:** 2026-12-14  
-**Scope:** Pre-implementation design system research for **Nivaro** (AI-powered social media marketing intelligence, audit, and automation platform).  
+**Date:** 2026-12-14 (Updated for Permanent Brand Identity v2.0.0)  
+**Scope:** Visual & UX design research for **Nivaro** (AI-powered social media marketing intelligence platform).  
 **Sources Analyzed:**
-1. `VoltAgent/awesome-design-md` (`design-md/` collection — 130+ system analyses)
-2. **UI UX Pro Max** (`search.py` domain & design-system database)
+1. `VoltAgent/awesome-design-md` (`design-md/` collection)
+2. **UI UX Pro Max** (`search.py` — Swiss Modernism 2.0, typography, chart, and UX guidelines)
 
 ---
 
-## 1. Awesome DESIGN.md Reference Analysis
+## 1. Brand Pivot Rationale: Orange + Off-White + Black
 
-From `awesome-design-md/design-md/`, six references were selected and studied for their relevance to a high-trust, data-rich B2B SaaS platform:
+To differentiate Nivaro from interchangeable "blue SaaS" dashboards and generic "purple gradient AI" tools, Nivaro permanently adopts a **bold, editorial, high-contrast visual identity**:
 
-| Reference | Core Strengths Observed | What Nivaro Adopts | What Nivaro Rejects |
-| :--- | :--- | :--- | :--- |
-| **Linear** (`linear.app`) | `1px` hairline borders, tight negative display tracking (`-0.02em` to `-0.03em`), single chromatic accent reserved strictly for primary CTAs, focus rings, and active state. | Hairline border discipline, accent restraint, crisp 6px–8px interactive radii, zero decorative color noise. | Pure near-black (`#010102`) default canvas (Nivaro is light-first for long-form marketing audit readability). |
-| **Stripe** (`stripe`) | `font-feature-settings: "tnum"` on all numeric/financial figures, `#ffffff` cards over `#f6f9fc` soft canvas, clear responsive breakpoints and `44×44px` mobile touch targets. | Tabular numerals for every KPI, audit score, and table column; light surface-over-canvas separation; strict touch-target minimums. | Heavy hero gradient meshes and ultra-light `300` display weights that reduce dashboard scannability. |
-| **Vercel** (`vercel`) | Stark neutral light canvas (`#ffffff`, `#fafafa`), `Geist`/`Inter` + monospace technical pairing, stacked subtle hairline-ring shadows instead of heavy Material drops. | Neutral light palette, monospace for `@handles`/IDs/timestamps, calm multi-layer micro-shadows, `600` max display weight. | Monochrome-only primary CTAs (Nivaro uses restrained cobalt blue `#2563EB` for primary action clarity). |
-| **Claude** (`claude`) | Calm editorial clarity, generous `1.55` body line-height, humanist approachability without neon/purple "AI" tropes. | Calm, trustworthy AI presentation—clearly separating verified facts from AI recommendations without hype. | Warm cream/terracotta palette (Nivaro uses cool neutral slate + cobalt blue). |
-| **Mixpanel** (`mixpanel`) | Pale `#fafafa` canvas with `#ffffff` hairline-ruled data cards, clear stat typography, structured analytics hierarchy. | Clean white-on-off-white analytics card framing and high-contrast stat numerals. | Prismatic violet/coral backdrops behind product UI. |
-| **PostHog** (`posthog`) | Dense, honest product-analytics card framing (`#ffffff` cards with thin borders) and accessible semantic status accents (`blue`, `green`, `red`, `amber`). | Functional, uncluttered analytics card hierarchy and clear semantic status pairing. | Playful mascot illustrations and olive-cream editorial chrome. |
+- **Off-White (`#F7F6F2`)** primary canvas for warm, architectural editorial calm and reduced eye fatigue during long audit reviews.
+- **Deep Black (`#171717`)** for crisp primary typography and a high-authority authenticated dashboard sidebar with white navigation.
+- **Pure White (`#FFFFFF`)** for cards and elevated analytical surfaces separated by **Soft Gray (`#E8E6E1`)** `1px` hairline borders.
+- **Primary Orange (`#FF6B35`)** used sparingly as the single signature accent for primary CTAs, active navigation highlights, and primary chart datasets.
 
 ---
 
-## 2. UI UX Pro Max Research Findings
+## 2. Reference & UI UX Pro Max Synthesis
 
-Using `.agents/skills/ui-ux-pro-max/scripts/search.py`:
-
-- **Color (`--domain color "saas analytics trust blue"`):**
-  - Identified the **SaaS (General)** Trust Blue palette (`#2563EB` primary, `#FFFFFF` cards, `#F8FAFC` / `#FAFAFB` background, `#1E293B` / `#111827` foreground, `#64748B` muted, `#E2E8F0` / `#E5E7EB` borders, `#DC2626` destructive).
-  - *Decision:* Rejected the generic `--design-system` rose/pink default (`#E11D48`) in favor of **Trust Blue (`#2563EB`)** paired with neutral slate grays—matching Nivaro's professional, trustworthy positioning.
-- **Typography (`--domain typography "modern professional saas"`):**
-  - Evaluated `Plus Jakarta Sans` (friendly modern SaaS) and `Fira Sans` / `Fira Code` (technical analytics).
-  - *Decision:* Standardized on **`Inter`** (UI, headings, tabular numerals `tnum`) + **`Geist Mono` / `JetBrains Mono`** (social handles, audit IDs, webhook/API tokens, timestamps).
-- **Charts (`--domain chart "analytics dashboard"`):**
-  - Confirmed WCAG AAA practices for compact KPIs and dashboards: always display numerical values as visible text (not hover-only), pair color with text/icon labels, and avoid overloaded gauges.
-- **UX Guidelines (`--domain ux "accessibility table loading empty"`):**
-  - Enforced `overflow-x-auto` / responsive table handling on mobile, actionable empty states (never blank white space), and skeleton/lazy loading for below-the-fold or async data.
+| Reference / Source | Core Takeaway Adopted | What Nivaro Avoids |
+| :--- | :--- | :--- |
+| **UI UX Pro Max — Swiss Modernism 2.0** | Strict 12-column grid, mathematical `4px/8px` spacing, black/white/off-white dominance, **single vibrant accent only**, zero decorative clutter. | Over-sized `900` weight poster typography inside dense SaaS dashboards. |
+| **Linear** (`linear.app`) | `1px` hairline border discipline, tight negative display tracking, sparing use of the single accent color. | Pure dark-mode-only workspace; lavender/blue accents. |
+| **Stripe** (`stripe`) | `tabular-nums` (`tnum`) numeric alignment for every KPI and table metric; crisp responsive touch targets. | Multi-color gradient meshes; blue/indigo primary accent. |
+| **Vercel** (`vercel`) | Editorial black-and-white contrast, monospace (`Geist Mono`) for technical IDs/handles, minimal elevation. | Pure sterile gray-only palette without brand warmth. |
+| **Claude** (`claude`) | Warm paper-like canvas sensibility (`#F7F6F2`), readable `1.55` line-height, calm trustworthy AI presentation. | Terracotta/serif-heavy marketing chrome. |
+| **Modern Analytics (`mixpanel`, `posthog`)** | Pure White data cards over soft neutral canvas, restrained semantic status indicators (`#23865B` green, `#D99A24` amber, `#C93B3B` red). | Playful mascots or prismatic violet/coral backdrops. |
 
 ---
 
-## 3. Synthesis & Visual Guardrails for Nivaro
-
-1. **Light-First Neutrality:** `#FAFAFB` shell canvas + `#FFFFFF` elevated cards + `1px solid #E5E7EB` hairlines.
-2. **Restrained Blue Accent:** `#2563EB` exclusively for primary CTAs, active nav states, focus rings, and primary chart series.
-3. **Provenance Clarity (AI vs. Fact):** Deterministic audit metrics (engagement rate, reach, follower delta, score) use crisp tabular numerals; AI-generated recommendations live in dedicated insight cards with clear semantic tags.
-4. **Strict Anti-Patterns:** Zero AI purple gradients, zero heavy glassmorphism, zero neon glows, max 4 KPI cards per top row, and `120ms–260ms` `prefers-reduced-motion`-respecting transitions.
+## 3. Chart & Accessibility Guardrails
+- **Charts:** Primary Orange (`#FF6B35`) for the primary highlighted dataset, Neutral Gray (`#777777` / `#B8B5AE`) for secondary datasets, Success Green (`#23865B`) **only** for positive performance, and Red (`#C93B3B`) **only** for negative performance.
+- **Contrast Discipline:** `#171717` on `#F7F6F2` / `#FFFFFF` achieves WCAG AAA. For small orange text links on light surfaces, use darkened `#C2410C` (5.1:1) while keeping `#FF6B35` for CTA buttons, active sidebar indicators, and chart series.

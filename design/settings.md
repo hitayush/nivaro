@@ -1,7 +1,7 @@
 # Settings — Screen Specifications
 
-**Route Group:** `app/(dashboard)/settings/*` (Left settings sub-nav `200px` + `720px` max form column, native scroll)  
-**Design System:** [DESIGN.md](../DESIGN.md)
+**Route Group:** `app/(dashboard)/settings/*` (Inside Deep Black `#171717` dashboard shell; Off-White `#F7F6F2` canvas, Pure White `#FFFFFF` form cards, left settings sub-nav `200px` + `720px` max form column, native scroll)  
+**Design System:** [DESIGN.md](../DESIGN.md) (v2.0.0 — Orange + Off-White + Black)
 
 ---
 

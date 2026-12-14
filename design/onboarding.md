@@ -1,7 +1,7 @@
 # Onboarding Journey — Screen Specifications
 
-**Route Group:** `app/(auth)/onboarding/` (Native scroll, `560px`–`640px` centered card, horizontal step transitions `220ms`)  
-**Progress Indicator:** Persistent top stepper (`Step X of 10` + slim `#2563EB` progress bar + `Back` / `Skip for now` where applicable).
+**Route Group:** `app/(auth)/onboarding/` (Native scroll, `560px`–`640px` centered Pure White `#FFFFFF` card on Off-White `#F7F6F2` canvas, horizontal step transitions `220ms`)  
+**Progress Indicator:** Persistent top stepper (`Step X of 10` + slim `#FF6B35` progress bar on `#E8E6E1` track + `Back` / `Skip for now` where applicable).
 
 ---
 
