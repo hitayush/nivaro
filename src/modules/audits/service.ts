@@ -271,3 +271,80 @@ export async function listOrgAudits(organizationId: string, socialAccountId?: st
     },
   });
 }
+
+export async function retryAuditAiSynthesis(organizationId: string, auditId: string) {
+  const audit = await db.audit.findFirst({
+    where: { id: auditId, organizationId },
+    include: {
+      socialAccount: { select: { platform: true } },
+      metrics: true,
+      scores: true,
+    },
+  });
+
+  if (!audit) {
+    throw new NotFoundError("Audit not found");
+  }
+  if (audit.status !== "COMPLETED_WITHOUT_AI") {
+    throw new AppError("INVALID_AUDIT_STATE", "AI synthesis retry is only valid when AI failed", 409);
+  }
+
+  const windowDays = Math.max(
+    1,
+    Math.round((audit.windowEnd.getTime() - audit.windowStart.getTime()) / (24 * 60 * 60 * 1000)),
+  );
+
+  const sanitizedPayload = {
+    platform: audit.socialAccount.platform,
+    windowDays,
+    postsAnalyzedCount: audit.postsAnalyzedCount,
+    overallScore: audit.overallScore ?? 0,
+    metrics: audit.metrics.map((m) => ({
+      metricKey: m.metricKey,
+      label: m.label,
+      value: m.value ? Number(m.value) : null,
+      unit: m.unit,
+      availabilityStatus: m.availabilityStatus,
+    })),
+    scores: audit.scores.map((s) => ({
+      category: s.category,
+      score: s.score,
+      weight: Number(s.weight),
+      rationaleSummary: s.rationaleSummary,
+    })),
+    formatBreakdown: {},
+    topPosts: [],
+  };
+
+  const aiResult = await generateAuditRecommendations(sanitizedPayload);
+
+  await db.$transaction([
+    db.auditRecommendation.createMany({
+      data: aiResult.output.recommendations.map((rec) => ({
+        organizationId,
+        auditId: audit.id,
+        priority: rec.priority,
+        category: rec.category,
+        title: rec.title,
+        rationale: rec.rationale,
+        actionSteps: rec.actionSteps,
+        evidenceMetricKeys: rec.evidenceMetricKeys,
+        expectedImpact: rec.expectedImpact,
+      })),
+    }),
+    db.audit.update({
+      where: { id: audit.id },
+      data: {
+        executiveSummary: aiResult.output.executiveSummary,
+        aiModel: aiResult.model,
+        aiInputTokens: aiResult.inputTokens,
+        aiOutputTokens: aiResult.outputTokens,
+        status: "COMPLETED",
+        errorCode: null,
+        errorMessage: null,
+      },
+    }),
+  ]);
+
+  return { status: "COMPLETED" as const };
+}
