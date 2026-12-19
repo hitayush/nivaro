@@ -10,6 +10,7 @@ import {
   LogOut,
   Settings,
   Share2,
+  TrendingUp,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ interface AppShellProps {
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: BarChart3 },
+  { href: "/dashboard/ads", label: "Ads & ROAS", icon: TrendingUp },
   { href: "/dashboard/audits", label: "Audits", icon: ClipboardCheck },
   { href: "/dashboard/accounts", label: "Accounts", icon: Share2 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },

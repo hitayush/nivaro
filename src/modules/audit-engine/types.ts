@@ -37,6 +37,7 @@ export interface ComputedPillarScore {
   score: number;
   weight: number;
   rationaleSummary: string;
+  available?: boolean;
 }
 
 export interface PostPerformanceSummary {
@@ -49,12 +50,23 @@ export interface PostPerformanceSummary {
   reach: number | null;
 }
 
+export interface FormatEngagementSummary {
+  format: MediaFormat;
+  postCount: number;
+  avgInteractions: number | null;
+  avgReach: number | null;
+  avgViews: number | null;
+  engagementRateByReach: number | null;
+}
+
 export interface DeterministicAuditResult {
   postsAnalyzedCount: number;
   overallScore: number;
+  engagementRateBasis: "REACH" | "FOLLOWERS" | "UNAVAILABLE";
   metrics: ComputedMetric[];
   scores: ComputedPillarScore[];
   formatBreakdown: Record<MediaFormat, number>;
+  formatPerformance: FormatEngagementSummary[];
   topPosts: PostPerformanceSummary[];
   bottomPosts: PostPerformanceSummary[];
 }

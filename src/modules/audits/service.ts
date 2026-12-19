@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { AppError, NotFoundError } from "@/lib/errors";
@@ -49,11 +50,13 @@ export async function createAuditRun(params: {
     select: { id: true, status: true, createdAt: true },
   });
 
-  // Trigger non-blocking pipeline execution (abstractable to durable queue post-MVP)
-  void executeAuditPipeline({
-    auditId: audit.id,
-    organizationId: params.organizationId,
-    windowDays: params.input.windowDays,
+  // Schedule execution via Next.js after() so it survives response flush on serverless & Node.
+  after(async () => {
+    await executeAuditPipeline({
+      auditId: audit.id,
+      organizationId: params.organizationId,
+      windowDays: params.input.windowDays,
+    });
   });
 
   return audit;

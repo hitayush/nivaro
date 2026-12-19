@@ -169,6 +169,10 @@ export async function disconnectMetaConnection(params: {
       where: { metaConnectionId: existing.id, organizationId: params.organizationId },
       data: { isActive: false, encryptedPageToken: null, pageTokenIv: null, pageTokenAuthTag: null },
     }),
+    db.adAccount.updateMany({
+      where: { metaConnectionId: existing.id, organizationId: params.organizationId },
+      data: { isActive: false },
+    }),
     db.activityLog.create({
       data: {
         organizationId: params.organizationId,

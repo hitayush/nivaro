@@ -61,6 +61,35 @@ describe("runDeterministicAudit", () => {
     expect(engagementMetric?.value).toBeGreaterThan(0);
 
     expect(run1.topPosts[0]?.id).toBe("p1");
+    expect(run1.engagementRateBasis).toBe("REACH");
+    expect(run1.formatPerformance.find((f) => f.format === "REEL")?.postCount).toBe(1);
+  });
+
+  it("excludes unavailable reach pillar instead of injecting a neutral score of 50", () => {
+    const result = runDeterministicAudit({
+      platform: "FACEBOOK_PAGE",
+      windowDays: 30,
+      followersCount: null,
+      posts: [
+        {
+          id: "fb-no-metrics",
+          publishedAt: "2026-12-02T12:00:00Z",
+          format: "OTHER",
+          captionExcerpt: "Missing insights post",
+          likes: null,
+          comments: null,
+          shares: null,
+          saves: null,
+          views: null,
+          reach: null,
+        },
+      ],
+    });
+
+    expect(result.scores.find((s) => s.category === "REACH_DISCOVERY")).toBeUndefined();
+    expect(result.scores.find((s) => s.category === "ENGAGEMENT_QUALITY")).toBeUndefined();
+    expect(result.engagementRateBasis).toBe("UNAVAILABLE");
+    expect(result.metrics.find((m) => m.metricKey === "save_share_ratio")?.value).toBeNull();
   });
 
   it("never presents unavailable Meta metrics as zero", () => {

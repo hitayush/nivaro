@@ -208,7 +208,9 @@ export function AccountsManager({
                   )}
                 </div>
                 <CardDescription className="mt-1">
-                  Read-only Facebook Login OAuth with AES-256-GCM encrypted token storage.
+                  Read-only Facebook Login OAuth (organic insights + Marketing API{" "}
+                  <code className="font-mono">ads_read</code>) with AES-256-GCM encrypted token
+                  storage.
                 </CardDescription>
               </div>
             </div>

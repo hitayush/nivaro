@@ -84,6 +84,7 @@ model User {
 
   memberships     Membership[]
   auditsTriggered Audit[]       @relation("AuditTriggeredBy")
+  adsAuditsTriggered AdsAudit[] @relation("AdsAuditTriggeredBy")
   metaConnections MetaConnection[] @relation("MetaConnectedBy")
   activityLogs    ActivityLog[]
 
@@ -101,7 +102,9 @@ model Organization {
   memberships     Membership[]
   metaConnections MetaConnection[]
   socialAccounts  SocialAccount[]
+  adAccounts      AdAccount[]
   audits          Audit[]
+  adsAudits       AdsAudit[]
   auditMetrics    AuditMetric[]
   auditScores     AuditScore[]
   recommendations AuditRecommendation[]
@@ -142,6 +145,7 @@ model MetaConnection {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   connectedBy    User            @relation("MetaConnectedBy", fields: [connectedByUserId], references: [id], onDelete: Restrict)
   socialAccounts SocialAccount[]
+  adAccounts     AdAccount[]
 
   @@unique([organizationId, metaUserId])
   @@index([organizationId, status])
@@ -279,4 +283,56 @@ model ActivityLog {
   actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt(sort: Desc)])
+}
+
+model AdAccount {
+  id                  String    @id @default(cuid())
+  organizationId      String
+  metaConnectionId    String
+  externalAdAccountId String
+  name                String
+  currency            String    @default("USD")
+  timezoneName        String?
+  accountStatus       Int?
+  isActive            Boolean   @default(true)
+  lastSyncedAt        DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  metaConnection MetaConnection @relation(fields: [metaConnectionId], references: [id], onDelete: Cascade)
+  adsAudits      AdsAudit[]
+
+  @@unique([organizationId, externalAdAccountId])
+  @@index([organizationId, isActive])
+  @@index([metaConnectionId])
+}
+
+model AdsAudit {
+  id                String      @id @default(cuid())
+  organizationId    String
+  adAccountId       String
+  triggeredByUserId String
+  status            AuditStatus @default(PENDING)
+  currency          String      @default("USD")
+  windowStart       DateTime
+  windowEnd         DateTime
+  totalSpend        Decimal?    @db.Decimal(18, 2)
+  leadClicks        Int?
+  clicksPerWeek     Decimal?    @db.Decimal(12, 2)
+  avgFrequency      Decimal?    @db.Decimal(8, 2)
+  roasStatus        String?
+  reportJson        Json?
+  errorCode         String?
+  errorMessage      String?
+  completedAt       DateTime?
+  createdAt         DateTime    @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  adAccount    AdAccount    @relation(fields: [adAccountId], references: [id], onDelete: Cascade)
+  triggeredBy  User         @relation("AdsAuditTriggeredBy", fields: [triggeredByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId, adAccountId, createdAt(sort: Desc)])
+  @@index([status])
 }
